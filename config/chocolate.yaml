@@ -1,6 +1,6 @@
 DATASET:
   NAME: 'Chocolate'
-  DATA_PATH: '/data/development/Chocolate'
+  DATA_PATH: 'core/data/Chocolate'
   BACKGROUND_COLOR: 255.0
 
 MODEL:

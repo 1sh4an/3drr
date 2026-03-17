@@ -1,6 +1,6 @@
 DATASET:
   NAME: 'Cupcake'
-  DATA_PATH: '/data/development/Cupcake'
+  DATA_PATH: 'core/data/Cupcake'
   BACKGROUND_COLOR: 255.0
 
 MODEL:

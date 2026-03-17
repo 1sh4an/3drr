@@ -1,6 +1,6 @@
 DATASET:
   NAME: 'GearWorks'
-  DATA_PATH: '/data/development/GearWorks'
+  DATA_PATH: 'core/data/GearWorks'
   BACKGROUND_COLOR: 255.0
 
 MODEL:

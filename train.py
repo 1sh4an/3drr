@@ -6,7 +6,11 @@ import math
 import os
 import random
 import warnings
-
+import traceback
+import sys
+import torch
+import warnings
+import argparse
 import gsplat
 import torch
 import yaml
@@ -19,15 +23,10 @@ from core.model import Simple3DGS
 
 
 # ====================== LOW-LIGHT ENHANCEMENT (GAMMA AUGMENT) ===================
-# This helper applies a gamma correction (gamma < 1 brightens dark regions),
-# used as a simple *low-light enhancement* during training.
-# ================================================================================
-
 def gamma_augment(image, gamma=0.5):
     enhanced = torch.clamp(image, 0, 1).pow(gamma)
     return enhanced
-
-# --------------------------------------------------------------------------------
+# ================================================================================
 
 
 def train(config_path, device="cuda"):
@@ -97,8 +96,6 @@ def train(config_path, device="cuda"):
         data = train_dataset[random.randint(0, num_train - 1)]
 
         # ====================== LOW-LIGHT ENHANCEMENT ======================
-        # > TODO:: change this simple implementation
-        
         gt_image = gamma_augment(data["images"].to(device))  # (3, H, W)
         # ===================================================================
 
@@ -166,10 +163,8 @@ def validate(model, val_dataset, step, device, output_dir):
         data = val_dataset[i]
         camtoworld = data["transforms"].to(device)
         rendered, _, _ = model(camtoworld, H, W)
-        # collect first 4 rendered images for visual spot-checking
         if i < 4:
             val_images.append(rendered.permute(2, 0, 1).clamp(0, 1))
-    # save 4 views as a 2x2 grid
     if val_images:
         grid = make_grid(val_images, nrow=2)
         save_image(grid, os.path.join(output_dir, "examples", f"val_step{step}.jpg"))
@@ -202,5 +197,25 @@ if __name__ == "__main__":
     parser.add_argument("--config_path", "-c", required=True, type=str)
     args = parser.parse_args()
     print("Command Line Args: {}".format(args))
-
-    train(args.config_path)
+    
+    print("\nStarting training with Crash Catcher enabled...")
+    
+    try:
+        # We put your training call inside the try block
+        train(args.config_path)
+        
+    except torch.cuda.OutOfMemoryError:
+        print("\n❌ CRASH REASON: OUT OF MEMORY (OOM) ❌")
+        print("Your GPU ran out of VRAM. Try reducing your batch size or image resolution.")
+        print(torch.cuda.memory_summary())
+        
+    except Exception as e:
+        print("\n" + "="*40)
+        print("🚨 CRASH REPORT GENERATED 🚨")
+        print("="*40)
+        
+        # This prints the exact line of code where the error happened
+        traceback.print_exc()
+        
+        print("\n" + "="*40)
+        sys.exit(1)

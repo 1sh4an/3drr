@@ -1,6 +1,6 @@
 DATASET:
   NAME: 'Laboratory'
-  DATA_PATH: '/data/development/Laboratory'
+  DATA_PATH: 'core/data/Laboratory'
   BACKGROUND_COLOR: 255.0
 
 MODEL:
